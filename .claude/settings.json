@@ -1,4 +1,18 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(bats *)",
+      "Bash(shellcheck *)",
+      "Bash(zizmor *)"
+    ],
+    "deny": [
+      "Edit(/.agents/agents/**)",
+      "Edit(/.codex/agents/**)",
+      "Edit(/.github/agents/**)",
+      "Bash(cd)",
+      "Bash(cd *)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
@@ -10,5 +24,23 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "dpt-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "Digital-Process-Tools/claude-marketplace"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "github@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true,
+    "pr-review-toolkit@claude-plugins-official": true,
+    "code-simplifier@claude-plugins-official": true,
+    "commit-commands@claude-plugins-official": true,
+    "remember@dpt-plugins": true
   }
 }
