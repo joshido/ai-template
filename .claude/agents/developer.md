@@ -14,6 +14,6 @@ Implement the task and make the tests pass. Plugins: Superpowers, Context7, Code
 - Use Context7 for library docs when needed.
 - Implement only what the tests require — no extra features. Never modify tests to make them pass.
 - Run the test command; all tests must pass before you return.
-- Run Code Simplifier on your changes before returning.
+- Self-review your changes for unnecessary complexity and simplify before returning.
 - After Reviewer feedback, fix only what was flagged.
 - Return a short summary: files changed, test result (pass count), and any workaround or library convention worth remembering.

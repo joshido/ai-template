@@ -128,3 +128,50 @@ assert d["developer_instructions"].strip()
 PY
   done
 }
+
+# --- per-tool plugin text ---------------------------------------------------
+
+@test "given the generated Antigravity and Codex agents, when searching for Claude-only plugins, then reviewer and developer have none" {
+  for f in .agents/agents/reviewer.md .codex/agents/reviewer.toml .codex/agents/developer.toml; do
+    [ -f "$REAL_ROOT/$f" ]
+    run ! grep -Eq 'Code Review|PR Review Toolkit|Code Simplifier' "$REAL_ROOT/$f"
+  done
+}
+
+@test "given the generated Copilot reviewer, when reading it, then it still names Code Review" {
+  grep -q 'Code Review' "$REAL_ROOT/.github/agents/reviewer.agent.md"
+}
+
+@test "given AGENTS.md, when reading the orchestrator plugins line, then Commit Commands is limited to Claude Code and Copilot and git CLI is mentioned" {
+  line=$(grep -m1 'Orchestrator plugins' "$REAL_ROOT/AGENTS.md")
+  [ -n "$line" ]
+  [[ "$line" == *"Commit Commands"* ]]
+  [[ "$line" == *"Copilot"* ]]
+  [[ "$line" == *"git"* ]]
+  [[ "$line" == *"CLI"* ]]
+}
+
+# README.md "## Plugins" section.
+readme_plugins() {
+  awk '/^## /{in_s = ($0 == "## Plugins")} in_s' "$REAL_ROOT/README.md"
+}
+
+@test "given README.md, when reading the Plugins section, then it has a table with all four tools and the four universal plugins" {
+  sec=$(readme_plugins)
+  [ -n "$sec" ]
+  header=$(printf '%s\n' "$sec" | grep -m1 '^|.*Claude Code')
+  [[ "$header" == *"Copilot CLI"* ]]
+  [[ "$header" == *"Codex"* ]]
+  [[ "$header" == *"Antigravity CLI"* ]]
+  for p in Superpowers Context7 GitHub Remember; do
+    printf '%s\n' "$sec" | grep -q "^|.*$p" || { echo "missing row: $p" >&2; return 1; }
+  done
+}
+
+@test "given README.md, when reading the Plugins section, then it has the install commands for Remember, Superpowers and Copilot" {
+  sec=$(readme_plugins)
+  [ -n "$sec" ]
+  [[ "$sec" == *"remember@dpt-plugins"* ]]
+  [[ "$sec" == *"agy plugin install https://github.com/obra/superpowers"* ]]
+  [[ "$sec" == *"copilot plugin install anthropics/claude-plugins-official:plugins/"* ]]
+}
