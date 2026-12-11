@@ -196,3 +196,74 @@ readme_plugins() {
   [ -n "$sec" ]
   [[ "$sec" == *"disallowedTools"* ]]
 }
+
+# --- shared Claude Code settings --------------------------------------------
+
+# Run a python snippet against .claude/settings.json (parsed as `d`).
+settings_py() { # $1 = python code
+  python3 -c 'import json, sys
+d = json.load(open(sys.argv[1]))
+exec(sys.argv[2])' "$REAL_ROOT/.claude/settings.json" "$@"
+}
+
+@test "given .claude/settings.json, when parsing it, then it is valid JSON and keeps the SessionStart hook running install-hooks.sh" {
+  settings_py 'cmds = [h.get("command", "") for g in d["hooks"]["SessionStart"] for h in g["hooks"] if h.get("type") == "command"]
+assert "\"$CLAUDE_PROJECT_DIR\"/scripts/install-hooks.sh" in cmds, cmds'
+}
+
+@test "given .claude/settings.json, when reading enabledPlugins, then it is exactly the eight plugins, all true" {
+  settings_py 'official = ["superpowers", "context7", "github", "code-review", "pr-review-toolkit", "code-simplifier", "commit-commands"]
+want = {n + "@claude-plugins-official": True for n in official}
+want["remember@dpt-plugins"] = True
+assert d["enabledPlugins"] == want, d.get("enabledPlugins")'
+}
+
+@test "given .claude/settings.json, when reading extraKnownMarketplaces, then it lists only dpt-plugins from GitHub" {
+  settings_py 'assert d["extraKnownMarketplaces"] == {"dpt-plugins": {"source": {"source": "github", "repo": "Digital-Process-Tools/claude-marketplace"}}}, d.get("extraKnownMarketplaces")'
+}
+
+@test "given .claude/settings.json, when reading permissions.deny, then it blocks edits to generated agent folders and the cd command" {
+  settings_py 'deny = d["permissions"]["deny"]
+for r in ["Edit(/.agents/agents/**)", "Edit(/.codex/agents/**)", "Edit(/.github/agents/**)", "Bash(cd)", "Bash(cd *)"]:
+    assert r in deny, (r, deny)'
+}
+
+@test "given every folder holding generated agent files, when reading permissions.deny, then each has an Edit deny rule" {
+  shopt -s nullglob dotglob
+  found=0
+  for dir in "$REAL_ROOT"/.*/agents; do
+    rel=${dir#"$REAL_ROOT"/}
+    [ "$rel" = ".claude/agents" ] && continue
+    generated=0
+    for f in "$dir"/*; do
+      [ -f "$f" ] && grep -Eq '^(<!--|#) Generated from .* by scripts/sync-agent-files\.sh' "$f" && generated=1
+    done
+    [ $generated = 1 ] || continue
+    found=$((found + 1))
+    settings_py 'import sys
+rule = "Edit(/" + sys.argv[3] + "/**)"
+assert rule in d["permissions"]["deny"], rule' "$rel" 2>&1 || { echo "no deny rule for $rel" >&2; return 1; }
+  done
+  [ "$found" -ge 3 ]
+}
+
+@test "given .claude/settings.json, when reading permissions.allow, then it has the tool rules, no blanket grants and no git rules" {
+  settings_py 'allow = d["permissions"]["allow"]
+for r in ["Bash(bats *)", "Bash(shellcheck *)", "Bash(zizmor *)"]:
+    assert r in allow, (r, allow)
+for r in ["Bash", "Bash(*)", "Edit", "Write"]:
+    assert r not in allow, (r, allow)
+assert not [r for r in allow if r.startswith("Bash(git")], allow'
+}
+
+@test "given README.md, when reading the What's Included table, then the settings.json row mentions plugins and permissions" {
+  row=$(grep -m1 '^| `.claude/settings.json`' "$REAL_ROOT/README.md")
+  [ -n "$row" ]
+  [[ "$row" == *"plugins"* ]]
+  [[ "$row" == *"permissions"* ]]
+}
+
+@test "given README.md, when reading the Plugins table, then the Claude Code cell for Context7 is the official marketplace install" {
+  cell=$(awk '/^## /{in_s = ($0 == "## Plugins")} in_s && /^\| *Context7 /' "$REAL_ROOT/README.md" | awk -F'|' '{gsub(/^ +| +$/, "", $3); print $3}')
+  [ "$cell" = '`/plugin install context7@claude-plugins-official`' ]
+}

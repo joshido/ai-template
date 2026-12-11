@@ -14,10 +14,10 @@ A project-agnostic four-agent AI development workflow for Claude Code, Antigravi
 | `.agents/agents/`, `.codex/agents/`, `.github/agents/` | Generated Antigravity CLI, Codex and Copilot versions of the subagents — never edit by hand |
 | `.ai/plan-template.md` | Required format for presenting implementation plans |
 | `.ai/lessons-learned.md` | Short log of mistakes and how to avoid them |
-| `.claude/settings.json` | Claude Code settings; its SessionStart hook runs `install-hooks.sh` |
+| `.claude/settings.json` | Claude Code settings: enables the plugins, sets permissions (allows the test and lint commands but not git commands, so hooks can't be skipped silently; blocks edits to generated agent files and `cd`), and runs `install-hooks.sh` at session start |
 | `.agents/hooks.json` | Antigravity CLI SessionStart hook; runs `install-hooks.sh` |
 | `.github/hooks/install-hooks.json` | Copilot cloud agent and CLI sessionStart hook; runs `install-hooks.sh` |
-| `scripts/sync-agent-files.sh` | Regenerates the Antigravity and Copilot agents |
+| `scripts/sync-agent-files.sh` | Regenerates the Antigravity, Codex and Copilot agents |
 | `.githooks/pre-commit` | Runs the sync script on every commit; blocks commits that edit a generated file by hand |
 | `.githooks/pre-push` | Blocks pushing unsquashed `fixup!`/`squash!`/`amend!` commits |
 | `.githooks/commit-msg` | Blocks commits whose subject is not a Conventional Commit |
@@ -32,7 +32,7 @@ A project-agnostic four-agent AI development workflow for Claude Code, Antigravi
 1. Copy all files into the root of your new repository.
 2. Enable the git hooks once per clone: `scripts/install-hooks.sh`. Claude Code, Antigravity CLI, and Copilot's cloud agent and CLI run it at session start (Copilot's hook is bash-only, so on Windows run the script yourself). It never overwrites an existing `core.hooksPath` or custom hooks; if you have them, it tells you to call `.githooks/pre-commit`, `.githooks/pre-push` and `.githooks/commit-msg` from your own hooks.
 3. Replace the `<!-- CUSTOMIZE -->` section in `AGENTS.md` with a description of your project, then commit.
-4. Add your permissions and preferences to `.claude/settings.json`.
+4. Add your permissions and preferences to `.claude/settings.json`. Claude Code installs the listed plugins after you trust the folder.
 5. Delete this README or replace it with your project README.
 
 ## Customization
@@ -53,12 +53,12 @@ Delete `GEMINI.md` and the `.gemini/` folder, replace `CLAUDE.md` with the impor
 
 ## Plugins
 
-Install each plugin in every tool you use; they are installed per tool, not per repository.
+Install each plugin in every tool you use. Claude Code installs them from `.claude/settings.json` once you trust the folder; the other tools need the commands below.
 
 | Plugin | Claude Code | Copilot CLI | Codex | Antigravity CLI |
 |---|---|---|---|---|
 | Superpowers | `/plugin install superpowers@claude-plugins-official` | `copilot plugin marketplace add obra/superpowers-marketplace`, then `copilot plugin install superpowers@superpowers-marketplace` | Run `/plugins`, search for Superpowers and install it | `agy plugin install https://github.com/obra/superpowers` |
-| Context7 | `/plugin marketplace add upstash/context7`, then `/plugin install context7@context7-marketplace` | `copilot plugin marketplace add upstash/context7`, then `copilot plugin install context7@context7-marketplace` | `codex plugin marketplace add upstash/context7`, then `codex plugin add context7@context7-marketplace` | Add `https://mcp.context7.com/mcp` as an MCP server ([clients guide](https://context7.com/docs/resources/all-clients)) |
+| Context7 | `/plugin install context7@claude-plugins-official` | `copilot plugin marketplace add upstash/context7`, then `copilot plugin install context7@context7-marketplace` | `codex plugin marketplace add upstash/context7`, then `codex plugin add context7@context7-marketplace` | Add `https://mcp.context7.com/mcp` as an MCP server ([clients guide](https://context7.com/docs/resources/all-clients)) |
 | GitHub | `/plugin install github@claude-plugins-official` | Built in | See the [GitHub MCP server guides](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/README.md) | Add the remote server to Antigravity's MCP config ([guide](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-antigravity.md)) |
 | Remember | `/plugin marketplace add Digital-Process-Tools/claude-marketplace`, then `/plugin install remember@dpt-plugins` | `copilot plugin install Digital-Process-Tools/claude-remember` | `codex plugin marketplace add Digital-Process-Tools/claude-remember`, then `codex plugin install remember` | Run `python3 scripts/install_agy_hooks.py` from a clone ([guide](https://github.com/Digital-Process-Tools/claude-remember/blob/main/docs/install-antigravity.md)) |
 | Code Review, PR Review Toolkit, Code Simplifier, Commit Commands | `/plugin install <name>@claude-plugins-official` | `copilot plugin install anthropics/claude-plugins-official:plugins/<name>` | Not supported | Not supported |
