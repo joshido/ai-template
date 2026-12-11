@@ -89,5 +89,5 @@ Install each plugin in every tool you use. Claude Code installs them from `.clau
 ## Workflow Overview
 
 ```
-Plan approved → Tester → Developer → Reviewer → commit → next task → PR
+Plan approved → per task: Full (Tester → Developer → Reviewer) or Light (direct edit) → commit → next task → branch review → PR
 ```
