@@ -49,7 +49,7 @@ Subagents are defined in `.claude/agents/` and generated for Antigravity CLI (`.
 
 - Each agent file sets its model per tool (`model`, `antigravity-model`, `codex-model`, `codex-sandbox`, `copilot-model`). In Claude Code, also pass `model` explicitly when dispatching.
 - Use the Tool Caller only for high-output work (test/lint/scan runs, wide searches). Do single file reads and greps yourself.
-- Orchestrator plugins: Context7, GitHub, Commit Commands, Remember.
+- Orchestrator plugins: Context7, GitHub, Remember, and Commit Commands in Claude Code and Copilot (in other tools, commit with the `git` CLI).
 
 ## Branches and Commits
 

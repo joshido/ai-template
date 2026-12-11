@@ -51,6 +51,22 @@ A project-agnostic four-agent AI development workflow for Claude Code, Antigravi
 
 Delete `GEMINI.md` and the `.gemini/` folder, replace `CLAUDE.md` with the import-only version (it only imports `@AGENTS.md`), and rename `gemini-model:` to `antigravity-model:` in `.claude/agents/`.
 
+## Plugins
+
+Install each plugin in every tool you use; they are installed per tool, not per repository.
+
+| Plugin | Claude Code | Copilot CLI | Codex | Antigravity CLI |
+|---|---|---|---|---|
+| Superpowers | `/plugin install superpowers@claude-plugins-official` | `copilot plugin marketplace add obra/superpowers-marketplace`, then `copilot plugin install superpowers@superpowers-marketplace` | Run `/plugins`, search for Superpowers and install it | `agy plugin install https://github.com/obra/superpowers` |
+| Context7 | `/plugin marketplace add upstash/context7`, then `/plugin install context7@context7-marketplace` | `copilot plugin marketplace add upstash/context7`, then `copilot plugin install context7@context7-marketplace` | `codex plugin marketplace add upstash/context7`, then `codex plugin add context7@context7-marketplace` | Add `https://mcp.context7.com/mcp` as an MCP server ([clients guide](https://context7.com/docs/resources/all-clients)) |
+| GitHub | `/plugin install github@claude-plugins-official` | Built in | See the [GitHub MCP server guides](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/README.md) | Add the remote server to Antigravity's MCP config ([guide](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-antigravity.md)) |
+| Remember | `/plugin marketplace add Digital-Process-Tools/claude-marketplace`, then `/plugin install remember@dpt-plugins` | `copilot plugin install Digital-Process-Tools/claude-remember` | `codex plugin marketplace add Digital-Process-Tools/claude-remember`, then `codex plugin install remember` | Run `python3 scripts/install_agy_hooks.py` from a clone ([guide](https://github.com/Digital-Process-Tools/claude-remember/blob/main/docs/install-antigravity.md)) |
+| Code Review, PR Review Toolkit, Code Simplifier, Commit Commands | `/plugin install <name>@claude-plugins-official` | `copilot plugin install anthropics/claude-plugins-official:plugins/<name>` | Not supported | Not supported |
+
+- `<name>` is `code-review`, `pr-review-toolkit`, `code-simplifier` or `commit-commands`.
+- Copilot CLI rejects Anthropic's marketplace catalog, so install those four straight from the repository folder. Copilot marks this install method as deprecated, but it works.
+- Codex installs Anthropic's plugins but never loads their commands or agents, and Antigravity has no way to load them. The sync script therefore drops these four from the `Plugins:` lines of the Antigravity and Codex agents.
+
 ## AI Tool Support
 
 | Tool | Reads |

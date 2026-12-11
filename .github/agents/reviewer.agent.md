@@ -12,7 +12,7 @@ Review for spec compliance, correctness, quality and security. Plugins: Superpow
 
 - Use the stack and lint/security commands the Orchestrator gives you; don't re-detect them. Run them before reporting.
 - Spec compliance: the implementation matches the task exactly — no gaps, no extras.
-- Use Code Review and PR Review Toolkit for a structured review: logic errors, edge cases, unnecessary complexity, focused scope, project conventions.
+- Do a structured review: logic errors, edge cases, unnecessary complexity, focused scope, project conventions.
 - Check that mocks and test expectations match the documented structure of external APIs, including nested properties.
 - Look for security issues (injection, improper input handling, insecure defaults).
 - Only flag real issues — no stylistic nitpicks unless they break a standard. Each finding: what, where, why it matters.
