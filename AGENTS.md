@@ -36,7 +36,7 @@ Rules:
 
 - Once a plan is approved, add or modify any files (including `.ai/`) without asking again. Deletions always need explicit approval unless the user said otherwise for that task.
 - One task at a time. Never skip a step of the task's track. Never commit with failing tests or unresolved review findings.
-- Every handoff includes the stack and exact commands, so agents never re-detect them.
+- Every handoff includes the stack and exact commands, so agents never re-detect them. Handoffs give file paths, the diff and the commands, never pasted file contents (agents read the files themselves).
 - After **3 failed rounds** with any agent, stop and escalate: the task, what was tried, what keeps failing, and the decision you need.
 - Persist the agreed plan, task list, stack, architectural decisions and user preferences with the Remember plugin.
 
@@ -50,11 +50,11 @@ Subagents are defined in `.claude/agents/` and generated for Antigravity CLI (`.
 | `tester` | `sonnet` | BDD tests before implementation | `opus` for complex scenarios, with user permission |
 | `developer` | `sonnet` | Make the tests pass | `opus` if blocked after 3 rounds, with user permission |
 | `reviewer` | `sonnet` | Spec, quality and security review | `opus` for deep security/architecture review, with user permission |
-| `tool-caller` | `haiku` | Mechanical, high-output tool calls | `sonnet` if output is unusable |
+| `tool-caller` | `haiku` | Wide searches and doc lookups | `sonnet` if output is unusable |
 
 - Each agent file sets its model per tool (`model`, `antigravity-model`, `codex-model`, `codex-sandbox`, `copilot-model`). In Claude Code, also pass `model` explicitly when dispatching.
 - Shared skills live in `.agents/skills/` (read by Antigravity, Codex and Copilot); the sync script copies them to `.claude/skills/` for Claude Code.
-- Use the Tool Caller only for high-output work (test/lint/scan runs, wide searches). Do single file reads and greps yourself.
+- Send wide searches and doc lookups to the Tool Caller; run test, lint and scan commands yourself and print only the failures (pipe through `grep` or `tail`). Do single file reads and greps yourself.
 - Orchestrator plugins: Context7, GitHub, Remember, and Commit Commands in Claude Code and Copilot (in other tools, commit with the `git` CLI).
 
 ## Branches and Commits
